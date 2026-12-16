@@ -5,6 +5,7 @@ import com.maxi.gestortorneos.exception.ConflictoException;
 import com.maxi.gestortorneos.exception.OperacionNoPermitidaException;
 import com.maxi.gestortorneos.exception.RecursoNoEncontradoException;
 import com.maxi.gestortorneos.logo.AlmacenLogos;
+import com.maxi.gestortorneos.logo.LogoProcesado;
 import com.maxi.gestortorneos.logo.ProcesadorLogos;
 import com.maxi.gestortorneos.model.Equipo;
 import com.maxi.gestortorneos.model.Usuario;
@@ -88,9 +89,9 @@ public class EquipoService {
     public EquipoResponse ponerLogo(Long equipoId, byte[] archivo, Long solicitanteId) {
         Equipo equipo = buscarComoCapitan(equipoId, solicitanteId);
 
-        byte[] png = procesadorLogos.procesar(archivo);
+        LogoProcesado procesado = procesadorLogos.procesar(archivo);
         String anterior = equipo.getLogo();
-        equipo.ponerLogo(almacenLogos.guardar(png));
+        equipo.ponerLogo(almacenLogos.guardar(procesado.png()), procesado.tono());
 
         if (anterior != null) {
             almacenLogos.borrar(anterior);

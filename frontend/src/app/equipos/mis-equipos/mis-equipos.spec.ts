@@ -12,7 +12,7 @@ describe('MisEquipos', () => {
   const url = `${environment.apiUrl}/equipos`;
 
   const voidLynx: Equipo = {
-    id: 7, nombre: 'Void Lynx', tag: 'VL', logoUrl: null, capitan: { id: 1, nombre: 'Maxi' },
+    id: 7, nombre: 'Void Lynx', tag: 'VL', logoUrl: null, logoTono: null, capitan: { id: 1, nombre: 'Maxi' },
   };
 
   beforeEach(async () => {

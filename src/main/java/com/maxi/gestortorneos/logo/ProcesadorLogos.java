@@ -19,6 +19,7 @@ import java.util.Iterator;
  *  1. Comprueba tamaño y tipo REAL del archivo (sus primeros bytes, no la extensión).
  *  2. Rechaza imágenes con dimensiones absurdas ANTES de cargarlas en memoria.
  *  3. Dibuja los píxeles en una imagen nueva de 256x256 y la guarda como PNG.
+ *  4. Calcula si el logo es claro u oscuro (para la placa de contraste del front).
  * Del archivo original solo sobreviven los píxeles: metadatos o cualquier cosa
  * escondida dentro se pierden por el camino.
  */
@@ -32,7 +33,7 @@ public class ProcesadorLogos {
     private static final byte[] FIRMA_PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
     private static final byte[] FIRMA_JPG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
 
-    public byte[] procesar(byte[] archivo) {
+    public LogoProcesado procesar(byte[] archivo) {
         if (archivo == null || archivo.length == 0) {
             throw new LogoInvalidoException("El archivo está vacío");
         }
@@ -45,7 +46,35 @@ public class ProcesadorLogos {
 
         BufferedImage original = leerConLimiteDeDimensiones(archivo);
         BufferedImage limpia = redimensionar(original);
-        return aPng(limpia);
+        return new LogoProcesado(aPng(limpia), calcularTono(limpia));
+    }
+
+    /**
+     * Brillo medio de los píxeles visibles (los transparentes no cuentan:
+     * son el fondo, no el logo). Se usa la fórmula de luminancia estándar,
+     * que pesa más el verde porque el ojo humano es más sensible a él.
+     */
+    TonoLogo calcularTono(BufferedImage imagen) {
+        double sumaBrillo = 0;
+        long visibles = 0;
+        for (int y = 0; y < imagen.getHeight(); y++) {
+            for (int x = 0; x < imagen.getWidth(); x++) {
+                int argb = imagen.getRGB(x, y);
+                int alfa = (argb >>> 24) & 0xFF;
+                if (alfa < 32) {
+                    continue;
+                }
+                int r = (argb >> 16) & 0xFF;
+                int g = (argb >> 8) & 0xFF;
+                int b = argb & 0xFF;
+                sumaBrillo += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                visibles++;
+            }
+        }
+        if (visibles == 0) {
+            return TonoLogo.CLARO;
+        }
+        return sumaBrillo / visibles >= 128 ? TonoLogo.CLARO : TonoLogo.OSCURO;
     }
 
     private boolean empiezaPor(byte[] datos, byte[] firma) {

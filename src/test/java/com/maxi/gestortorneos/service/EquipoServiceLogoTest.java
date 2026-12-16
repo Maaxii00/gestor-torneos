@@ -4,6 +4,8 @@ import com.maxi.gestortorneos.dto.EquipoResponse;
 import com.maxi.gestortorneos.exception.LogoInvalidoException;
 import com.maxi.gestortorneos.exception.OperacionNoPermitidaException;
 import com.maxi.gestortorneos.logo.AlmacenLogos;
+import com.maxi.gestortorneos.logo.LogoProcesado;
+import com.maxi.gestortorneos.logo.TonoLogo;
 import com.maxi.gestortorneos.logo.ProcesadorLogos;
 import com.maxi.gestortorneos.model.Equipo;
 import com.maxi.gestortorneos.model.Rol;
@@ -58,13 +60,14 @@ class EquipoServiceLogoTest {
     @Test
     @DisplayName("El capitán sube un logo: se procesa, se guarda y la respuesta trae su URL")
     void capitanSubeLogo() {
-        when(procesadorLogos.procesar(ARCHIVO)).thenReturn(PNG_LIMPIO);
+        when(procesadorLogos.procesar(ARCHIVO)).thenReturn(new LogoProcesado(PNG_LIMPIO, TonoLogo.OSCURO));
         when(almacenLogos.guardar(PNG_LIMPIO)).thenReturn("aaaaaaaa-0000-0000-0000-000000000000.png");
 
         EquipoResponse respuesta = service.ponerLogo(EQUIPO_ID, ARCHIVO, CAPITAN_ID);
 
         assertThat(equipo.getLogo()).isEqualTo("aaaaaaaa-0000-0000-0000-000000000000.png");
         assertThat(respuesta.logoUrl()).isEqualTo("/api/equipos/10/logo?v=aaaaaaaa");
+        assertThat(respuesta.logoTono()).isEqualTo(TonoLogo.OSCURO);
         verify(almacenLogos, never()).borrar(any());
     }
 
@@ -81,8 +84,8 @@ class EquipoServiceLogoTest {
     @Test
     @DisplayName("Al cambiar el logo, el viejo se borra DESPUÉS de guardar el nuevo")
     void reemplazaYBorraElAnterior() {
-        equipo.ponerLogo("viejo.png");
-        when(procesadorLogos.procesar(ARCHIVO)).thenReturn(PNG_LIMPIO);
+        equipo.ponerLogo("viejo.png", TonoLogo.CLARO);
+        when(procesadorLogos.procesar(ARCHIVO)).thenReturn(new LogoProcesado(PNG_LIMPIO, TonoLogo.OSCURO));
         when(almacenLogos.guardar(PNG_LIMPIO)).thenReturn("nuevo.png");
 
         service.ponerLogo(EQUIPO_ID, ARCHIVO, CAPITAN_ID);
@@ -96,7 +99,7 @@ class EquipoServiceLogoTest {
     @Test
     @DisplayName("Si la imagen no vale, el logo anterior se queda como estaba")
     void imagenInvalidaNoTocaNada() {
-        equipo.ponerLogo("viejo.png");
+        equipo.ponerLogo("viejo.png", TonoLogo.CLARO);
         when(procesadorLogos.procesar(ARCHIVO)).thenThrow(new LogoInvalidoException("no vale"));
 
         assertThatThrownBy(() -> service.ponerLogo(EQUIPO_ID, ARCHIVO, CAPITAN_ID))
@@ -109,11 +112,12 @@ class EquipoServiceLogoTest {
     @Test
     @DisplayName("Quitar el logo vuelve al escudo por defecto y borra el archivo")
     void quitarLogo() {
-        equipo.ponerLogo("viejo.png");
+        equipo.ponerLogo("viejo.png", TonoLogo.CLARO);
 
         service.quitarLogo(EQUIPO_ID, CAPITAN_ID);
 
         assertThat(equipo.getLogo()).isNull();
+        assertThat(equipo.getLogoTono()).isNull();
         verify(almacenLogos).borrar("viejo.png");
     }
 }

@@ -1,10 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { TonoLogo } from '../../models/clasificacion';
+import { TemaService } from '../../services/tema.service';
 
 /**
  * Escudo de un equipo.
- * - Si el equipo ha subido logo, muestra el logo.
- * - Si no (o si el logo no carga), dibuja un hexágono con el tag (SVG),
- *   que no necesita ninguna imagen y siempre sigue la paleta de la web.
+ * - Si el equipo ha subido logo, muestra el logo. Si el logo no contrasta con
+ *   el tema actual (logo oscuro en tema oscuro o claro en claro), le pone
+ *   detrás una placa del color contrario para que se vea.
+ * - Si no hay logo (o no carga), dibuja un hexágono con el tag (SVG).
  */
 @Component({
   selector: 'app-escudo',
@@ -12,7 +15,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, signal } f
   template: `
     @if (mostrarLogo()) {
       <img [src]="logoUrl()" [alt]="'Logo de ' + tag()" [width]="tamano()" [height]="tamano()"
-           loading="lazy" (error)="logoRoto.set(true)" />
+           [class.con-placa]="necesitaPlaca()" loading="lazy" (error)="logoRoto.set(true)" />
     } @else {
       <svg viewBox="0 0 48 54" [attr.width]="tamano()" [attr.height]="tamano() * 54 / 48"
            role="img" [attr.aria-label]="'Escudo de ' + tag()">
@@ -26,6 +29,14 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, signal } f
   styles: `
     :host { display: inline-flex; flex-shrink: 0; }
     img { object-fit: contain; }
+
+    /* La placa: el logo encoge un poco y queda sobre un cuadrado de esquinas cortadas */
+    img.con-placa {
+      padding: 12%;
+      background: var(--placa-logo);
+      clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+    }
+
     polygon { stroke-width: 3; }
     text { font-family: var(--fuente-titulos); }
 
@@ -37,14 +48,24 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, signal } f
   `,
 })
 export class Escudo {
+  private readonly temaService = inject(TemaService);
+
   readonly tag = input.required<string>();
   readonly logoUrl = input<string | null>(null);
+  readonly logoTono = input<TonoLogo | null>(null);
   readonly tamano = input(40);
   readonly variante = input<'normal' | 'oro'>('normal');
 
   /** Se pone a true si la imagen falla al cargar: entonces enseñamos el hexágono. */
   protected readonly logoRoto = signal(false);
   protected readonly mostrarLogo = computed(() => !!this.logoUrl() && !this.logoRoto());
+
+  /** Logo oscuro sobre tema oscuro, o claro sobre tema claro: no se vería sin placa. */
+  protected readonly necesitaPlaca = computed(() => {
+    const tono = this.logoTono();
+    const tema = this.temaService.tema();
+    return (tono === 'OSCURO' && tema === 'oscuro') || (tono === 'CLARO' && tema === 'claro');
+  });
 
   /** Los tags largos (4-5 letras) necesitan letra más pequeña para caber. */
   protected readonly tamanoTexto = computed(() => (this.tag().length <= 3 ? 19 : 15));

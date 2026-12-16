@@ -1,4 +1,5 @@
 .cabecera {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -32,7 +33,10 @@ nav {
   display: flex;
   align-items: baseline;
   gap: 1.5rem;
-
+   a,
+    button {
+      white-space: nowrap;
+    }
   a:not(.boton) {
     font-family: var(--fuente-titulos);
     font-size: 1.2rem;
@@ -43,6 +47,29 @@ nav {
     &.activo {
       color: var(--acento);
     }
+  }
+}
+
+/* Botón sol/luna: solo el icono, sin el estilo de botón normal */
+.boton-tema {
+  clip-path: none;
+  align-self: center;
+  display: inline-flex;
+  padding: 0.35rem;
+  background: transparent;
+  color: var(--texto-suave);
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--acento-tenue);
+    color: var(--acento);
   }
 }
 
@@ -58,7 +85,14 @@ nav {
     padding: 0.9rem 1rem;
   }
 
-  nav {
+    nav {
     gap: 1rem;
   }
+
+  .boton-tema {
+    position: absolute;
+    top: 0.9rem;
+    right: 1rem;
+  }
+
 }

@@ -89,7 +89,7 @@ export class MisEquipos implements OnInit {
     this.errorLogo.set(null);
 
     this.equipoService.quitarLogo(equipo.id).subscribe({
-      next: () => this.terminarCambioDeLogo({ ...equipo, logoUrl: null }),
+      next: () => this.terminarCambioDeLogo({ ...equipo, logoUrl: null, logoTono: null }),
       error: (e: HttpErrorResponse) => this.fallarCambioDeLogo(equipo, e, 'No se pudo quitar el logo'),
     });
   }

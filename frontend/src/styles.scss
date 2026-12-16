@@ -7,6 +7,7 @@
    ========================================================= */
 
 :root {
+  /* Tema oscuro (por defecto) */
   --fondo: #04070c;
   --superficie: #0a1620;
   --superficie-alta: #0f1f2c;
@@ -17,6 +18,7 @@
   --acento: #00e1ff;
   --acento-hover: #5cecff;
   --acento-tenue: rgba(0, 225, 255, 0.12);
+  --acento-tenue-hover: rgba(0, 225, 255, 0.22);
   --sobre-acento: #04070c;
 
   --oro: #ffc61a;
@@ -26,11 +28,46 @@
   --error: #ff6b6b;
   --error-tenue: rgba(255, 107, 107, 0.1);
 
+  /* Placa que se pone detrás de un logo que no contrasta con el fondo */
+  --placa-logo: #d8e6ee;
+
   --fuente-titulos: 'Bebas Neue', Impact, sans-serif;
   --fuente-texto: 'Barlow', system-ui, sans-serif;
 
   /* Tamaño del corte diagonal de las esquinas */
   --corte: 10px;
+
+  /* Le dice al navegador que pinte en oscuro sus propios controles (scroll, selects...) */
+  color-scheme: dark;
+}
+
+/* Tema claro: mismas variables, otros valores. Ningún componente cambia.
+   El cian y el oro se oscurecen: el cian eléctrico sobre blanco no se lee
+   (contraste 1,5:1). Estos llegan a 5:1, por encima del mínimo de 4,5:1. */
+:root[data-tema='claro'] {
+  --fondo: #f3f7fa;
+  --superficie: #ffffff;
+  --superficie-alta: #e8f0f5;
+  --borde: #cfdde6;
+  --texto: #0a1620;
+  --texto-suave: #557080;
+
+  --acento: #00779e;
+  --acento-hover: #006385;
+  --acento-tenue: rgba(0, 119, 158, 0.1);
+  --acento-tenue-hover: rgba(0, 119, 158, 0.18);
+  --sobre-acento: #ffffff;
+
+  --oro: #a87b00;
+  --oro-tenue: rgba(168, 123, 0, 0.12);
+  --sobre-oro: #1a1400;
+
+  --error: #c53030;
+  --error-tenue: rgba(197, 48, 48, 0.08);
+
+  --placa-logo: #0f1f2c;
+
+  color-scheme: light;
 }
 
 /* Esquinas cortadas: la seña de identidad de la web.
@@ -60,6 +97,7 @@ body {
   background: var(--fondo);
   color: var(--texto);
   line-height: 1.5;
+  transition: background 0.2s, color 0.2s;
 }
 
 h1,
@@ -174,7 +212,7 @@ button.secundario,
   color: var(--acento);
 
   &:hover:not(:disabled) {
-    background: rgba(0, 225, 255, 0.22);
+    background: var(--acento-tenue-hover);
     color: var(--acento);
   }
 }

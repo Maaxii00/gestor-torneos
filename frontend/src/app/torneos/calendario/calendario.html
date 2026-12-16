@@ -10,7 +10,7 @@
         <li class="cortado" [attr.data-estado]="serie.estado">
           <span class="equipo local" [class.ganador]="serie.ganador?.id === serie.equipoA.id">
             <span class="titular">{{ serie.equipoA.nombre }}</span>
-            <app-escudo [tag]="serie.equipoA.tag" [logoUrl]="serie.equipoA.logoUrl" [tamano]="30" />
+            <app-escudo [tag]="serie.equipoA.tag" [logoUrl]="serie.equipoA.logoUrl" [logoTono]="serie.equipoA.logoTono" [tamano]="30" />
           </span>
 
           <span class="marcador titular">
@@ -22,7 +22,7 @@
           </span>
 
           <span class="equipo visitante" [class.ganador]="serie.ganador?.id === serie.equipoB.id">
-            <app-escudo [tag]="serie.equipoB.tag" [logoUrl]="serie.equipoB.logoUrl" [tamano]="30" />
+            <app-escudo [tag]="serie.equipoB.tag" [logoUrl]="serie.equipoB.logoUrl" [logoTono]="serie.equipoB.logoTono" [tamano]="30" />
             <span class="titular">{{ serie.equipoB.nombre }}</span>
           </span>
 

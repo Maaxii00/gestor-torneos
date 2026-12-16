@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Escudo } from './escudo';
+import { TemaService } from '../../services/tema.service';
 
 describe('Escudo', () => {
   let fixture: ComponentFixture<Escudo>;
@@ -12,10 +13,11 @@ describe('Escudo', () => {
     return (fixture.nativeElement as HTMLElement).querySelector('svg')!;
   }
 
-  function pintarConLogo(url: string): HTMLElement {
+  function pintarConLogo(url: string, tono: 'CLARO' | 'OSCURO' | null = null): HTMLElement {
     fixture = TestBed.createComponent(Escudo);
     fixture.componentRef.setInput('tag', 'VL');
     fixture.componentRef.setInput('logoUrl', url);
+    fixture.componentRef.setInput('logoTono', tono);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -50,5 +52,19 @@ describe('Escudo', () => {
 
     expect(html.querySelector('img')).toBeNull();
     expect(html.querySelector('svg')).not.toBeNull();
+  });
+
+  it('un logo oscuro en tema oscuro lleva placa; uno claro no', () => {
+    TestBed.inject(TemaService).tema.set('oscuro');
+
+    expect(pintarConLogo('/a.png', 'OSCURO').querySelector('img')?.classList).toContain('con-placa');
+    expect(pintarConLogo('/b.png', 'CLARO').querySelector('img')?.classList).not.toContain('con-placa');
+  });
+
+  it('en tema claro es al revés: la placa es para los logos claros', () => {
+    TestBed.inject(TemaService).tema.set('claro');
+
+    expect(pintarConLogo('/a.png', 'CLARO').querySelector('img')?.classList).toContain('con-placa');
+    expect(pintarConLogo('/b.png', 'OSCURO').querySelector('img')?.classList).not.toContain('con-placa');
   });
 });

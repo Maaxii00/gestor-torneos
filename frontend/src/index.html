@@ -6,6 +6,18 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Aplica el tema ANTES de pintar nada: si esperásemos a Angular,
+       quien use el tema claro vería un parpadeo oscuro al cargar.
+       (Cuando pongamos la CSP habrá que permitir este script por su hash). -->
+  <script>
+    try {
+      var tema = localStorage.getItem('tema');
+      if (tema !== 'claro' && tema !== 'oscuro') {
+        tema = window.matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
+      }
+      document.documentElement.dataset.tema = tema;
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

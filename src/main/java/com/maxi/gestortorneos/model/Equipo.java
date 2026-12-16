@@ -1,5 +1,6 @@
 package com.maxi.gestortorneos.model;
 
+import com.maxi.gestortorneos.logo.TonoLogo;
 import jakarta.persistence.*;
 
 @Entity
@@ -24,6 +25,11 @@ public class Equipo {
     /** Nombre del archivo del logo en el almacén (UUID.png), o null si usa el escudo por defecto. */
     @Column(length = 64)
     private String logo;
+
+    /** CLARO u OSCURO; null si no hay logo. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "logo_tono", length = 10)
+    private TonoLogo logoTono;
 
     protected Equipo(){}
 
@@ -53,16 +59,22 @@ public class Equipo {
         return logo;
     }
 
+    public TonoLogo getLogoTono() {
+        return logoTono;
+    }
+
     public boolean esCapitan(Long usuarioId) {
         return capitan.getId().equals(usuarioId);
     }
 
-    public void ponerLogo(String logo) {
+    public void ponerLogo(String logo, TonoLogo tono) {
         this.logo = logo;
+        this.logoTono = tono;
     }
 
     public void quitarLogo() {
         this.logo = null;
+        this.logoTono = null;
     }
 
     public void setNombre(String nombre) {

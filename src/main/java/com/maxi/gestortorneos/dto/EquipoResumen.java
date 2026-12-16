@@ -1,15 +1,17 @@
 package com.maxi.gestortorneos.dto;
 
+import com.maxi.gestortorneos.logo.TonoLogo;
 import com.maxi.gestortorneos.model.Equipo;
 
-public record EquipoResumen(Long id, String nombre, String tag, String logoUrl) {
+public record EquipoResumen(Long id, String nombre, String tag, String logoUrl, TonoLogo logoTono) {
 
     public static EquipoResumen desde(Equipo equipo) {
         return new EquipoResumen(
                 equipo.getId(),
                 equipo.getNombre(),
                 equipo.getTag(),
-                urlDelLogo(equipo)
+                urlDelLogo(equipo),
+                equipo.getLogoTono()
         );
     }
 
