@@ -2,9 +2,13 @@
 
 ![Tests](https://github.com/Maaxii00/gestor-torneos/actions/workflows/tests.yml/badge.svg)
 
-API REST para organizar torneos de videojuegos: registro de usuarios, creación de equipos, inscripción en torneos, generación automática del calendario de liga, registro de resultados y clasificación en tiempo real.
+Aplicación web para organizar ligas de videojuegos (pensada para League of Legends): registro de usuarios, creación de equipos, inscripción en torneos, generación automática del calendario, registro de resultados, clasificación en tiempo real con desempates y series de desempate cuando ningún criterio separa a los empatados.
 
-**Stack:** Java 21 · Spring Boot 4 · Spring Security + JWT · Spring Data JPA · MySQL 8 · Maven · JUnit
+**Back:** Java 21 · Spring Boot 4 · Spring Security + JWT en cookie HttpOnly · Spring Data JPA · MySQL 8 · Maven · JUnit + Mockito
+
+**Front:** Angular 22 · TypeScript · SCSS · Vitest
+
+**CI:** GitHub Actions (tests del back y del front en cada push)
 
 **Estado:** en desarrollo activo (ver [Hoja de ruta](#hoja-de-ruta))
 
@@ -13,20 +17,26 @@ API REST para organizar torneos de videojuegos: registro de usuarios, creación 
 ## Funcionalidades
 
 ### Implementado
-- ✅ **Usuarios y autenticación:** registro y login con **JWT**; contraseñas cifradas con **BCrypt**; API sin sesiones (*stateless*).
-- ✅ **Equipos:** creación con nombre y *tag* (2–5 caracteres), búsqueda por id o por tag.
+- ✅ **Usuarios y sesión segura:** registro y login con **JWT** guardado en una cookie **HttpOnly** (JavaScript no puede leerla), protección **CSRF** y contraseñas cifradas con **BCrypt**. El servidor no guarda sesiones (*stateless*).
+- ✅ **Equipos:** creación con nombre y *tag* (2–5 caracteres). Cada equipo tiene un **escudo generado a partir de su tag**.
 - ✅ **Torneos:** creación con formato a elegir (`LIGA_RAPIDA` al mejor de 1, `LIGA_CLASICA` al mejor de 3).
-- ✅ **Inscripciones** de equipos en torneos.
+- ✅ **Inscripciones** de equipos en torneos abiertos.
 - ✅ **Generación automática del calendario:** liga "todos contra todos" repartida en jornadas.
-- ✅ **Resultados por series:** cada enfrentamiento es una serie al mejor de N partidas; solo el organizador del torneo puede registrar resultados.
-- ✅ **Clasificación con desempates:** cadena de criterios inspirada en el reglamento de la LEC —enfrentamiento directo, diferencia de partidas en el directo, diferencia global y *Strength of Victory*— con **resolución recursiva de empates múltiples**: cuando un criterio separa a un equipo del grupo, el desempate se reinicia entre los que quedan. Los empates que ningún criterio rompe se marcan como tales en la respuesta.
-- ✅ **Gestión de errores centralizada:** respuestas claras para recurso no encontrado, conflicto, operación no permitida o credenciales inválidas.
-- ✅ **42 pruebas automáticas** en el back (generador de liga, clasificación, desempates, series e inscripciones) y **31** en el front (componentes, sesión, interceptor, pipes y validadores).
+- ✅ **Resultados por series:** cada enfrentamiento es una serie al mejor de N partidas. Solo el organizador del torneo puede registrar resultados.
+- ✅ **Clasificación con desempates:** cadena de criterios inspirada en el reglamento de la LEC —enfrentamiento directo, diferencia de partidas en el directo, diferencia global y *Strength of Victory*— con **resolución recursiva de empates múltiples**: cuando un criterio separa a un equipo del grupo, el desempate se reinicia entre los que quedan.
+- ✅ **Series de desempate:** si ningún criterio rompe el empate, el organizador puede organizar series extra (Bo1, Bo3 o Bo5) entre los empatados. El torneo no se puede cerrar mientras queden empates o series pendientes.
+- ✅ **Clasificación enriquecida:** % de victorias y **forma** de cada equipo (resultado de sus últimas 5 series).
+- ✅ **Interfaz web** en Angular adaptada a móvil: lista de torneos, detalle con clasificación y calendario, panel del organizador (iniciar, registrar resultados, desempatar y finalizar) y gestión de tus equipos.
+- ✅ **Gestión de errores centralizada:** respuestas claras para recurso no encontrado, conflicto, operación no permitida o credenciales inválidas, sin filtrar detalles internos.
+- ✅ **81 pruebas automáticas:** 45 en el back (generador de liga, clasificación, desempates, forma, series e inscripciones) y 36 en el front (componentes, sesión, interceptor, pipes y validadores).
+
 ### Hoja de ruta
+- ⬜ Subida de **logos** de equipo.
+- ⬜ **Jugadores** y página de cada equipo con su plantilla.
+- ⬜ Despliegue en producción (Docker, migraciones con Flyway, HTTPS y CSP).
 - ⬜ Formato **suizo** (ya modelado, pendiente de implementar).
 - ⬜ Fases **eliminatorias** (playoffs) tras la liga.
 - ⬜ Estadísticas de jugador (KDA, DPM, K/P) con datos de la API de Riot.
-- ⬜ Interfaz web.
 
 ---
 
@@ -35,6 +45,7 @@ API REST para organizar torneos de videojuegos: registro de usuarios, creación 
 ### Requisitos
 - Java 21
 - MySQL 8 en marcha
+- Node.js 22 o superior (para el front)
 
 ### 1. Crear la base de datos
 ```sql
@@ -56,37 +67,49 @@ $env:DB_PASSWORD="tu_contraseña"
 $env:JWT_SECRET="una_clave_larga_y_aleatoria_de_al_menos_32_caracteres"
 ```
 
-### 3. Arrancar la API
+### 3. Arrancar el back
 ```bash
 ./mvnw spring-boot:run
 ```
 La API queda disponible en `http://localhost:8080`.
 
+### 4. Arrancar el front
+```bash
+cd frontend
+npm install
+npx ng serve
+```
+La web queda en `http://localhost:4200`. El servidor de Angular reenvía las peticiones a `/api` al back (`proxy.conf.json`), así que para el navegador todo sale del mismo sitio y las cookies funcionan sin configurar CORS.
+
 ### Ejecutar los tests
 ```bash
-./mvnw test
+./mvnw test                          # back: usa H2 en memoria, no necesita MySQL
+cd frontend && npx ng test --watch=false   # front
 ```
-No hace falta MySQL ni configurar nada: los tests usan una base de datos H2 en memoria.
 
 ### Documentación de la API
 
-Con la aplicación arrancada, la documentación interactiva está en
+Con el back arrancado, la documentación interactiva está en
 [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html).
 
 Para probar los endpoints protegidos haz login desde Swagger (`POST /api/auth/login`):
 el navegador guarda la cookie de sesión y la envía sola en las siguientes peticiones.
+
 ---
 
-
-## Endpoints
-
-🔓 = público · 🔒 = requiere sesión
-
-### Cómo funciona la sesión
+## Seguridad
 
 - El JWT viaja en una cookie **HttpOnly, Secure y SameSite=Lax**: JavaScript no puede leerla, así que un ataque XSS no puede robar la sesión.
 - Las peticiones que modifican datos (POST, PUT, PATCH, DELETE) llevan además un **token CSRF**: el back lo deja en la cookie `XSRF-TOKEN` y Angular lo reenvía en la cabecera `X-XSRF-TOKEN`. Otra web no puede leer esa cookie, así que no puede falsificar peticiones en tu nombre.
 - El front no guarda nada en `localStorage`. Para saber quién eres llama a `GET /api/auth/yo`.
+- El login responde con el mismo mensaje si el email no existe o si la contraseña es incorrecta, para no revelar qué emails están registrados.
+- Las respuestas públicas no incluyen emails de usuarios.
+
+---
+
+## Endpoints
+
+🔓 = público · 🔒 = requiere sesión
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
@@ -94,9 +117,9 @@ el navegador guarda la cookie de sesión y la envía sola en las siguientes peti
 | POST | `/api/auth/login` | 🔓 | Iniciar sesión (deja la cookie de sesión) |
 | POST | `/api/auth/logout` | 🔓 | Cerrar sesión (borra la cookie) |
 | GET | `/api/auth/yo` | 🔒 | Datos del usuario con sesión iniciada |
-| GET | `/api/equipos/mios` | 🔒 | Equipos de los que eres capitán |
 | POST | `/api/equipos` | 🔒 | Crear equipo |
 | GET | `/api/equipos` | 🔓 | Listar equipos |
+| GET | `/api/equipos/mios` | 🔒 | Equipos de los que eres capitán |
 | GET | `/api/equipos/{id}` | 🔓 | Ver un equipo |
 | GET | `/api/equipos/tag/{tag}` | 🔓 | Buscar equipo por tag |
 | POST | `/api/torneos` | 🔒 | Crear torneo |
@@ -105,10 +128,11 @@ el navegador guarda la cookie de sesión y la envía sola en las siguientes peti
 | POST | `/api/inscripciones` | 🔒 | Inscribir un equipo en un torneo |
 | GET | `/api/torneos/{id}/inscripciones` | 🔓 | Equipos inscritos en un torneo |
 | POST | `/api/torneos/{id}/iniciar` | 🔒 | Iniciar el torneo y generar el calendario (solo el organizador) |
+| GET | `/api/torneos/{id}/calendario` | 🔓 | Jornadas y series del torneo |
 | POST | `/api/series/{id}/partidos` | 🔒 | Registrar el ganador de una partida (solo el organizador) |
-| GET | `/api/torneos/{id}/clasificacion` | 🔓 | Clasificación del torneo |
-| POST | `/api/torneos/{torneoId}/finalizar` | 🔒 | Cierra el torneo (solo el organizador, sin series pendientes) |
-| POST | `/api/torneos/{torneoId}/desempates` | 🔒 | Organiza series de desempate entre equipos empatados (solo el organizador) |
+| GET | `/api/torneos/{id}/clasificacion` | 🔓 | Clasificación con % de victorias y forma |
+| POST | `/api/torneos/{id}/desempates` | 🔒 | Organiza series de desempate entre equipos empatados (solo el organizador) |
+| POST | `/api/torneos/{id}/finalizar` | 🔒 | Cierra el torneo (solo el organizador, sin series pendientes ni empates) |
 
 ---
 
@@ -162,22 +186,44 @@ POST /api/series/1/partidos
 GET /api/torneos/1/clasificacion
 ```
 
+**7. Si hay un empate que ningún criterio rompe** → series de desempate al Bo3
+```http
+POST /api/torneos/1/desempates
+{ "victoriasParaGanar": 2 }
+```
+
+**8. Cerrar el torneo**
+```http
+POST /api/torneos/1/finalizar
+```
+
 ---
 
 ## Estructura del proyecto
 ```
-src/main/java/com/maxi/gestortorneos/
+src/main/java/com/maxi/gestortorneos/   # Back (Spring Boot)
 ├── controller/     # Endpoints REST
 ├── service/        # Lógica de negocio
 ├── repository/     # Acceso a datos (Spring Data JPA)
 ├── model/          # Entidades: Torneo, Equipo, Serie, Partido...
 ├── dto/            # Objetos de entrada y salida de la API
 ├── generador/      # Generación del calendario de liga
-├── clasificacion/  # Cálculo de la clasificación
+├── clasificacion/  # Clasificación y forma de los equipos
 │   └── desempate/  # Criterios de desempate y resolutor
-├── security/       # Filtro y servicio JWT
-├── config/         # Configuración de Spring Security
+├── security/       # JWT, cookie de sesión y CSRF
+├── config/         # Spring Security, CORS y Swagger
 └── exception/      # Errores personalizados y manejador global
+
+frontend/src/app/                       # Front (Angular)
+├── auth/           # Login y registro
+├── torneos/        # Lista, detalle, creación y calendario
+├── equipos/        # Mis equipos
+├── compartido/     # Componentes reutilizables (escudo)
+├── services/       # Llamadas a la API
+├── interceptors/   # Gestión de la sesión caducada
+├── guards/         # Rutas que requieren sesión
+├── pipes/          # Formato, estado y % de victorias
+└── models/         # Tipos de los datos de la API
 ```
 
 ---
