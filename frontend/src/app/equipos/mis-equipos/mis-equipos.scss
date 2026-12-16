@@ -1,32 +1,32 @@
+/* Fichas de equipo: nombre a la izquierda, escudo a la derecha.
+   Rejilla que se adapta sola: 3 columnas en PC, 1 en móvil. */
 .equipos {
   list-style: none;
-  margin: 0 0 2rem;
+  margin: 0 0 2.5rem;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  li {
-    display: flex;
-    gap: 1rem;
-    padding: 0.8rem 1.1rem;
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
-  }
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
 
   .aviso {
-    background: none;
-    border: none;
-    padding: 0;
+    grid-column: 1 / -1;
     color: var(--texto-suave);
   }
 }
 
-.tag {
-  min-width: 3rem;
-  font-weight: 700;
-  color: var(--acento);
+.ficha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 96px;
+  padding: 1rem 1.2rem;
+  background: var(--superficie);
+}
+
+.nombre {
+  font-size: 1.6rem;
+  line-height: 1.05;
 }
 
 .input-tag {

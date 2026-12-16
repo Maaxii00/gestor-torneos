@@ -2,9 +2,9 @@
 
 <ul class="equipos">
   @for (equipo of equipos(); track equipo.id) {
-    <li>
-      <span class="tag">{{ equipo.tag }}</span>
-      <span>{{ equipo.nombre }}</span>
+    <li class="ficha cortado">
+      <span class="titular nombre">{{ equipo.nombre }}</span>
+      <app-escudo [tag]="equipo.tag" [tamano]="56" />
     </li>
   } @empty {
     <li class="aviso">Todavía no eres capitán de ningún equipo.</li>

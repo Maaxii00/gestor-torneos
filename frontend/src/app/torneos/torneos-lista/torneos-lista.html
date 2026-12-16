@@ -12,10 +12,11 @@
 <ul class="lista">
   @for (torneo of torneos(); track torneo.id) {
     <li>
-      <a class="nombre" [routerLink]="['/torneos', torneo.id]">{{ torneo.nombre }}</a>
-      <span class="formato">{{ torneo.formato | formatoTorneo }}</span>
-      <span class="estado" [attr.data-estado]="torneo.estado">{{ torneo.estado | estadoTorneo }}</span>
-      
+      <a class="tarjeta cortado" [routerLink]="['/torneos', torneo.id]">
+        <span class="nombre titular">{{ torneo.nombre }}</span>
+        <span class="formato">{{ torneo.formato | formatoTorneo }}</span>
+        <span class="estado" [attr.data-estado]="torneo.estado">{{ torneo.estado | estadoTorneo }}</span>
+      </a>
     </li>
   } @empty {
     <li class="vacio">No hay torneos todavía.</li>

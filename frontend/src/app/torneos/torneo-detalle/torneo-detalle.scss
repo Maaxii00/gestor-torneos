@@ -1,94 +1,137 @@
 .cabecera-torneo {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
 
   h2 {
     margin: 0;
+    font-size: 3rem;
   }
 }
 
 .detalle {
-  margin: 0.25rem 0 2rem;
+  margin: 0.4rem 0 2rem;
   color: var(--texto-suave);
 }
 
 h3 {
-  margin: 0 0 1rem;
+  margin: 2.5rem 0 1rem;
 }
 
-.aviso {
-  color: var(--texto-suave);
-}
-
-.estado {
-  padding: 0.2rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: 999px;
-  background: var(--borde);
-  color: var(--texto-suave);
-
-  &[data-estado='ABIERTO'] {
-    background: rgba(76, 175, 122, 0.15);
-    color: var(--exito);
-  }
-
-  &[data-estado='EN_CURSO'] {
-    background: rgba(200, 170, 110, 0.15);
-    color: var(--acento);
-  }
-}
+/* ---------- Clasificación ---------- */
 
 .clasificacion {
   width: 100%;
-  border-collapse: collapse;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  overflow: hidden;
+  /* separate + spacing: cada fila es una "pieza" separada, no una rejilla */
+  border-collapse: separate;
+  border-spacing: 0 6px;
 
-  th,
-  td {
-    padding: 0.7rem 0.9rem;
+  th {
+    padding: 0 0.9rem 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--texto-suave);
     text-align: center;
   }
 
-  th {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--texto-suave);
-    border-bottom: 1px solid var(--borde);
+  td {
+    padding: 0.55rem 0.9rem;
+    text-align: center;
+    background: var(--superficie);
   }
 
-  tbody tr + tr {
-    border-top: 1px solid var(--borde);
+  .pos {
+    width: 3.5rem;
+    text-align: left;
+  }
+
+  td.pos {
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--acento);
   }
 
   .equipo {
     text-align: left;
   }
-}
 
-.posicion {
-  font-weight: 700;
+  /* El flex va en un div interior: si se lo ponemos al <td>,
+     deja de comportarse como celda y la fila se descuadra. */
+  .contenido-equipo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .nombre {
+    font-size: 1.4rem;
+  }
+
+  .cifra {
+    font-size: 1.25rem;
+    white-space: nowrap;
+  }
+
+  .porcentaje {
+    white-space: nowrap;
+    color: var(--acento);
+    font-weight: 600;
+  }
+
+  .secundaria {
+    color: var(--texto-suave);
+  }
+
+  /* El líder: barra dorada a la izquierda y su número en oro.
+     Es el único sitio donde aparece el oro en la tabla. */
+  tr.lider td:first-child {
+    box-shadow: inset 4px 0 0 var(--oro);
+    color: var(--oro);
+  }
 }
 
 .empate {
-  margin-left: 0.25rem;
-  color: var(--acento);
+  margin-left: 0.2rem;
+  font-size: 1.2rem;
+  color: var(--oro);
 }
 
-.tag {
-  display: inline-block;
-  min-width: 3rem;
-  font-weight: 700;
-  color: var(--acento);
+/* En móvil sobran las columnas de partidas */
+@media (max-width: 640px) {
+  .clasificacion .secundaria {
+    display: none;
+  }
+
+  .clasificacion {
+    th,
+    td {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
+    .pos {
+      width: 2.5rem;
+    }
+
+    td.pos {
+      font-size: 1.6rem;
+    }
+
+    .nombre,
+    .cifra {
+      font-size: 1.05rem;
+    }
+
+    .contenido-equipo {
+      gap: 0.5rem;
+    }
+  }
 }
 
-h3 {
-  margin-top: 2rem;
-}
+/* ---------- Inscritos ---------- */
 
 .inscritos {
   list-style: none;
@@ -99,39 +142,42 @@ h3 {
   gap: 0.5rem;
 
   li {
-    padding: 0.4rem 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 1rem 0.45rem 0.6rem;
     background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
+    font-size: 1.15rem;
   }
 
   .aviso {
     background: none;
-    border: none;
     padding: 0;
+    font-size: 1rem;
   }
 }
 
 .inscribir {
   display: flex;
   gap: 0.5rem;
-  max-width: 420px;
+  max-width: 460px;
 
   select {
     flex: 1;
   }
 }
 
+/* ---------- Panel del organizador ---------- */
+
 .panel {
   margin: 0 0 2rem;
-  padding: 1rem 1.25rem;
+  padding: 1.1rem 1.4rem;
   background: var(--superficie);
-  border: 1px solid var(--acento);
-  border-radius: var(--radio);
+  box-shadow: inset 3px 0 0 var(--acento);
 
   h4 {
-    margin: 0 0 0.75rem;
-    font-size: 0.9rem;
+    margin: 0 0 0.8rem;
+    font-size: 1.3rem;
     color: var(--acento);
   }
 

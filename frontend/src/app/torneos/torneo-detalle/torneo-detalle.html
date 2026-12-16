@@ -10,8 +10,8 @@
   <p class="detalle">{{ t.formato | formatoTorneo }} · Organiza {{ t.organizador.nombre }}</p>
 
   @if (esOrganizador()) {
-    <section class="panel">
-      <h4>Panel del organizador</h4>
+    <section class="panel cortado">
+      <h4 class="titular">Panel del organizador</h4>
 
       @switch (t.estado) {
         @case ('ABIERTO') {
@@ -24,7 +24,10 @@
         }
         @case ('EN_CURSO') {
           @if (seriesPendientes() > 0) {
-            <p class="aviso">Quedan {{ seriesPendientes() }} series por jugar. Registra los resultados en el calendario.</p>
+            <p class="aviso">
+              {{ seriesPendientes() === 1 ? 'Queda 1 serie' : 'Quedan ' + seriesPendientes() + ' series' }} por jugar.
+              Registra los resultados en el calendario.
+            </p>
           } @else if (hayEmpatesSinResolver()) {
             <div class="fila-acciones">
               <select [formControl]="victoriasDesempate">
@@ -57,34 +60,34 @@
     <table class="clasificacion">
       <thead>
         <tr>
-          <th>#</th>
+          <th class="pos">#</th>
           <th class="equipo">Equipo</th>
-          <th title="Series jugadas">SJ</th>
-          <th title="Series ganadas">SG</th>
-          <th title="Series perdidas">SP</th>
-          <th title="Partidas ganadas">PG</th>
-          <th title="Partidas perdidas">PP</th>
-          <th title="Diferencia de partidas">Dif.</th>
+          <th title="Series ganadas - series perdidas">Series</th>
+          <th title="Porcentaje de series ganadas">% Vict.</th>
+          <th class="secundaria" title="Partidas ganadas - partidas perdidas">Partidas</th>
+          <th class="secundaria" title="Diferencia de partidas">Dif.</th>
         </tr>
       </thead>
       <tbody>
         @for (fila of filas(); track fila.equipo.id) {
-          <tr>
-            <td class="posicion">
-              {{ fila.posicion }}
+          <tr [class.lider]="fila.posicion === 1 && !fila.empateSinResolver">
+            <td class="pos titular">
+              {{ fila.posicion < 10 ? '0' + fila.posicion : fila.posicion }}
               @if (fila.empateSinResolver) {
                 <span class="empate" title="Empate sin resolver">=</span>
               }
             </td>
             <td class="equipo">
-              <span class="tag">{{ fila.equipo.tag }}</span> {{ fila.equipo.nombre }}
+              <div class="contenido-equipo">
+                <app-escudo [tag]="fila.equipo.tag" [tamano]="34"
+                            [variante]="fila.posicion === 1 && !fila.empateSinResolver ? 'oro' : 'normal'" />
+                <span class="titular nombre">{{ fila.equipo.nombre }}</span>
+              </div>
             </td>
-            <td>{{ fila.seriesJugadas }}</td>
-            <td><strong>{{ fila.seriesGanadas }}</strong></td>
-            <td>{{ fila.seriesPerdidas }}</td>
-            <td>{{ fila.partidasGanadas }}</td>
-            <td>{{ fila.partidasPerdidas }}</td>
-            <td>{{ fila.diferenciaDePartidas > 0 ? '+' : '' }}{{ fila.diferenciaDePartidas }}</td>
+            <td class="titular cifra">{{ fila.seriesGanadas }} V - {{ fila.seriesPerdidas }} D</td>
+            <td class="porcentaje">{{ fila | porcentajeVictorias }}</td>
+            <td class="secundaria">{{ fila.partidasGanadas }} - {{ fila.partidasPerdidas }}</td>
+            <td class="secundaria">{{ fila.diferenciaDePartidas > 0 ? '+' : '' }}{{ fila.diferenciaDePartidas }}</td>
           </tr>
         }
       </tbody>
@@ -103,7 +106,10 @@
 
   <ul class="inscritos">
     @for (inscripcion of inscripciones(); track inscripcion.id) {
-      <li><span class="tag">{{ inscripcion.equipo.tag }}</span> {{ inscripcion.equipo.nombre }}</li>
+      <li class="cortado">
+        <app-escudo [tag]="inscripcion.equipo.tag" [tamano]="28" />
+        <span class="titular">{{ inscripcion.equipo.nombre }}</span>
+      </li>
     } @empty {
       <li class="aviso">Todavía no hay equipos inscritos.</li>
     }

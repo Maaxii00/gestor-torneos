@@ -1,13 +1,13 @@
 <header class="cabecera">
-  <a routerLink="/torneos" class="logo">Gestor de Torneos</a>
+  <a routerLink="/torneos" class="logo titular">Gestor<span>de torneos</span></a>
   <nav>
     <a routerLink="/torneos" routerLinkActive="activo">Torneos</a>
     @if (auth.logueado()) {
-        <a routerLink="/equipos" routerLinkActive="activo">Mis equipos</a>
-        <button class="secundario" (click)="salir()">Cerrar sesión</button>
+      <a routerLink="/equipos" routerLinkActive="activo">Mis equipos</a>
+      <button class="secundario" (click)="salir()">Cerrar sesión</button>
     } @else {
-        <a routerLink="/login" routerLinkActive="activo">Entrar</a>
-        <a routerLink="/registro" routerLinkActive="activo">Registrarse</a>
+      <a routerLink="/login" routerLinkActive="activo">Entrar</a>
+      <a routerLink="/registro" class="boton">Registrarse</a>
     }
   </nav>
 </header>

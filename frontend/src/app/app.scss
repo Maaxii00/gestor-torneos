@@ -2,23 +2,41 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 2rem;
-  background: var(--superficie);
+  gap: 1rem;
+  padding: 0.9rem 2rem;
+  background: var(--fondo);
+  /* Línea cian fina abajo: separa sin pesar */
   border-bottom: 1px solid var(--borde);
+  box-shadow: 0 1px 0 var(--acento-tenue);
 }
 
 .logo {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--texto);
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--acento);
+
+  span {
+    font-size: 1.2rem;
+    color: var(--texto);
+  }
+
+  &:hover {
+    color: var(--acento);
+  }
 }
 
 nav {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
+  align-items: baseline;
+  gap: 1.5rem;
 
-  a {
+  a:not(.boton) {
+    font-family: var(--fuente-titulos);
+    font-size: 1.2rem;
+    letter-spacing: 0.06em;
     color: var(--texto-suave);
 
     &:hover,
@@ -29,7 +47,18 @@ nav {
 }
 
 .contenedor {
-  max-width: 900px;
-  margin: 2rem auto;
+  max-width: 960px;
+  margin: 2.5rem auto;
   padding: 0 1rem;
+}
+
+@media (max-width: 640px) {
+  .cabecera {
+    flex-direction: column;
+    padding: 0.9rem 1rem;
+  }
+
+  nav {
+    gap: 1rem;
+  }
 }

@@ -20,7 +20,9 @@ describe('App', () => {
   });
 
   it('muestra el nombre de la aplicación', () => {
-    expect(crear().querySelector('.logo')?.textContent).toContain('Gestor de Torneos');
+    const logo = crear().querySelector('.logo')?.textContent ?? '';
+    expect(logo).toContain('Gestor');
+    expect(logo).toContain('de torneos');
   });
 
   it('sin sesión ofrece entrar y registrarse', () => {

@@ -3,10 +3,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EquipoService } from '../../services/equipo.service';
 import { Equipo } from '../../models/equipo';
+import { Escudo } from '../../compartido/escudo/escudo';
 
 @Component({
   selector: 'app-mis-equipos',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Escudo],
   templateUrl: './mis-equipos.html',
   styleUrl: './mis-equipos.scss',
 })

@@ -30,6 +30,9 @@
               }
             ],
             "styles": [
+              "@fontsource/bebas-neue/400.css",
+              "@fontsource/barlow/400.css",
+              "@fontsource/barlow/600.css",
               "src/styles.scss"
             ]
           },

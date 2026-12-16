@@ -2,7 +2,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 
   h2 {
     margin: 0;
@@ -15,48 +15,49 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.6rem;
+}
 
-  li {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.9rem 1.1rem;
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
+.tarjeta {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--superficie);
+  color: var(--texto);
+  /* Barra lateral que se enciende al pasar el ratón */
+  box-shadow: inset 3px 0 0 transparent;
+  transition: background 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    background: var(--superficie-alta);
+    color: var(--texto);
+    box-shadow: inset 3px 0 0 var(--acento);
   }
 }
 
 .nombre {
-  font-weight: 600;
+  font-size: 1.6rem;
+  line-height: 1;
 }
 
 .formato {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--texto-suave);
-}
-
-.estado {
-  padding: 0.2rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: 999px;
-  background: var(--borde);
-  color: var(--texto-suave);
-
-  &[data-estado='ABIERTO'] {
-    background: rgba(76, 175, 122, 0.15);
-    color: var(--exito);
-  }
-
-  &[data-estado='EN_CURSO'] {
-    background: rgba(200, 170, 110, 0.15);
-    color: var(--acento);
-  }
 }
 
 .vacio {
   color: var(--texto-suave);
+}
+
+@media (max-width: 640px) {
+  .tarjeta {
+    grid-template-columns: 1fr auto;
+  }
+
+  .formato {
+    grid-column: 1;
+    grid-row: 2;
+  }
 }
