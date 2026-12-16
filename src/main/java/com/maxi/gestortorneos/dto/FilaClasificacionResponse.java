@@ -1,6 +1,9 @@
 package com.maxi.gestortorneos.dto;
 
 import com.maxi.gestortorneos.clasificacion.FilaClasificacion;
+import com.maxi.gestortorneos.clasificacion.ResultadoSerie;
+
+import java.util.List;
 
 public record FilaClasificacionResponse(
         int posicion,
@@ -11,11 +14,13 @@ public record FilaClasificacionResponse(
         int seriesPerdidas,
         int partidasGanadas,
         int partidasPerdidas,
-        int diferenciaDePartidas) {
+        int diferenciaDePartidas,
+        List<ResultadoSerie> forma) {
 
     public static FilaClasificacionResponse desde(FilaClasificacion fila,
                                                   int posicion,
-                                                  boolean empateSinResolver) {
+                                                  boolean empateSinResolver,
+                                                  List<ResultadoSerie> forma) {
         return new FilaClasificacionResponse(
                 posicion,
                 empateSinResolver,
@@ -25,6 +30,7 @@ public record FilaClasificacionResponse(
                 fila.seriesPerdidas(),
                 fila.partidasGanadas(),
                 fila.partidasPerdidas(),
-                fila.diferenciaDePartidas());
+                fila.diferenciaDePartidas(),
+                forma);
     }
 }

@@ -23,7 +23,6 @@ h3 {
 
 .clasificacion {
   width: 100%;
-  /* separate + spacing: cada fila es una "pieza" separada, no una rejilla */
   border-collapse: separate;
   border-spacing: 0 6px;
 
@@ -58,8 +57,6 @@ h3 {
     text-align: left;
   }
 
-  /* El flex va en un div interior: si se lo ponemos al <td>,
-     deja de comportarse como celda y la fila se descuadra. */
   .contenido-equipo {
     display: flex;
     align-items: center;
@@ -85,11 +82,55 @@ h3 {
     color: var(--texto-suave);
   }
 
-  /* El líder: barra dorada a la izquierda y su número en oro.
-     Es el único sitio donde aparece el oro en la tabla. */
   tr.lider td:first-child {
     box-shadow: inset 4px 0 0 var(--oro);
     color: var(--oro);
+  }
+}
+
+.forma {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.resultado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding-top: 2px;
+  font-family: var(--fuente-titulos);
+  font-size: 0.95rem;
+
+  &[data-resultado='VICTORIA'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  &[data-resultado='DERROTA'] {
+    box-shadow: inset 0 0 0 1px var(--borde);
+    color: var(--texto-suave);
+  }
+}
+
+
+.forma-movil {
+  display: none;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.barrita {
+  width: 12px;
+  height: 4px;
+
+  &[data-resultado='VICTORIA'] {
+    background: var(--acento);
+  }
+
+  &[data-resultado='DERROTA'] {
+    background: var(--borde);
   }
 }
 
@@ -99,7 +140,6 @@ h3 {
   color: var(--oro);
 }
 
-/* En móvil sobran las columnas de partidas */
 @media (max-width: 640px) {
   .clasificacion .secundaria {
     display: none;
@@ -128,6 +168,9 @@ h3 {
     .contenido-equipo {
       gap: 0.5rem;
     }
+  }
+    .forma-movil {
+    display: flex;
   }
 }
 

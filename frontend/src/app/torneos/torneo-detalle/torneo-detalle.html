@@ -66,6 +66,7 @@
           <th title="Porcentaje de series ganadas">% Vict.</th>
           <th class="secundaria" title="Partidas ganadas - partidas perdidas">Partidas</th>
           <th class="secundaria" title="Diferencia de partidas">Dif.</th>
+          <th class="secundaria" title="Últimas 5 series, la más reciente a la derecha">Forma</th>
         </tr>
       </thead>
       <tbody>
@@ -81,13 +82,30 @@
               <div class="contenido-equipo">
                 <app-escudo [tag]="fila.equipo.tag" [tamano]="34"
                             [variante]="fila.posicion === 1 && !fila.empateSinResolver ? 'oro' : 'normal'" />
-                <span class="titular nombre">{{ fila.equipo.nombre }}</span>
+              <div class="nombre-y-forma">
+                  <span class="titular nombre">{{ fila.equipo.nombre }}</span>
+                  <span class="forma-movil" role="img" [attr.aria-label]="'Forma: ' + fila.forma.join(', ')">
+                    @for (resultado of fila.forma; track $index) {
+                      <span class="barrita" [attr.data-resultado]="resultado"></span>
+                    }
+                  </span>
+                </div>
               </div>
             </td>
             <td class="titular cifra">{{ fila.seriesGanadas }} V - {{ fila.seriesPerdidas }} D</td>
             <td class="porcentaje">{{ fila | porcentajeVictorias }}</td>
             <td class="secundaria">{{ fila.partidasGanadas }} - {{ fila.partidasPerdidas }}</td>
             <td class="secundaria">{{ fila.diferenciaDePartidas > 0 ? '+' : '' }}{{ fila.diferenciaDePartidas }}</td>
+            <td class="secundaria">
+              <span class="forma">
+                @for (resultado of fila.forma; track $index) {
+                  <span class="resultado" [attr.data-resultado]="resultado"
+                        [title]="resultado === 'VICTORIA' ? 'Victoria' : 'Derrota'">
+                    {{ resultado === 'VICTORIA' ? 'V' : 'D' }}
+                  </span>
+                }
+              </span>
+            </td>
           </tr>
         }
       </tbody>

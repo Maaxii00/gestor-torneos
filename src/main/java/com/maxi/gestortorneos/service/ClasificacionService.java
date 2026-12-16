@@ -14,7 +14,9 @@ import com.maxi.gestortorneos.repository.TorneoRepository;
 import com.maxi.gestortorneos.clasificacion.desempate.ResolutorDeEmpates;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.maxi.gestortorneos.clasificacion.CalculadoraForma;
+import com.maxi.gestortorneos.clasificacion.ResultadoSerie;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,17 +28,21 @@ public class ClasificacionService {
     private final SerieRepository serieRepository;
     private final CalculadoraClasificacion calculadora;
     private final ResolutorDeEmpates resolutor;
+    private final CalculadoraForma calculadoraForma;
 
     public ClasificacionService(TorneoRepository torneoRepository,
                                 InscripcionRepository inscripcionRepository,
                                 SerieRepository serieRepository,
                                 CalculadoraClasificacion calculadora,
-                                ResolutorDeEmpates resolutor) {
+                                ResolutorDeEmpates resolutor,
+                                CalculadoraForma calculadoraForma)
+    {
         this.torneoRepository = torneoRepository;
         this.inscripcionRepository = inscripcionRepository;
         this.serieRepository = serieRepository;
         this.calculadora = calculadora;
         this.resolutor = resolutor;
+        this.calculadoraForma = calculadoraForma;
     }
 
     private List<List<FilaClasificacion>> calcularPuestos(Long torneoId) {
@@ -59,19 +65,22 @@ public class ClasificacionService {
     @Transactional(readOnly = true)
     public List<FilaClasificacionResponse> deTorneo(Long torneoId) {
         List<List<FilaClasificacion>> puestos = calcularPuestos(torneoId);
+        Map<Long, List<ResultadoSerie>> forma =
+                calculadoraForma.calcular(serieRepository.findCalendarioPorTorneoId(torneoId));
+
         List<FilaClasificacionResponse> respuesta = new ArrayList<>();
         int posicion = 1;
         for (List<FilaClasificacion> grupo : puestos) {
             boolean empatados = grupo.size() > 1;
 
             for (FilaClasificacion fila : grupo) {
-                respuesta.add(FilaClasificacionResponse.desde(fila, posicion, empatados));
+                List<ResultadoSerie> formaDelEquipo = forma.getOrDefault(fila.equipo().getId(), List.of());
+                respuesta.add(FilaClasificacionResponse.desde(fila, posicion, empatados, formaDelEquipo));
             }
             posicion += grupo.size();
         }
         return respuesta;
     }
-
     @Transactional(readOnly = true)
     public List<List<Equipo>> gruposSinResolver(Long torneoId) {
         return calcularPuestos(torneoId).stream()

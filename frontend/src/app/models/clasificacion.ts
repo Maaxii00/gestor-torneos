@@ -4,6 +4,8 @@ export interface EquipoResumen {
   tag: string;
 }
 
+export type ResultadoSerie = 'VICTORIA' | 'DERROTA';
+
 export interface FilaClasificacion {
   posicion: number;
   empateSinResolver: boolean;
@@ -14,4 +16,5 @@ export interface FilaClasificacion {
   partidasGanadas: number;
   partidasPerdidas: number;
   diferenciaDePartidas: number;
+  forma: ResultadoSerie[];
 }
