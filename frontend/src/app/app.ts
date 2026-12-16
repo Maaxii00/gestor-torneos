@@ -14,7 +14,6 @@ export class App {
   private readonly router = inject(Router);
 
   salir(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
+    this.auth.logout().subscribe(() => this.router.navigate(['/login']));
   }
 }

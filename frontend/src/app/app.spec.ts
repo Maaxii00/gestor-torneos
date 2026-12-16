@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
+import { AuthService } from './services/auth.service';
 
 describe('App', () => {
   function crear(): HTMLElement {
@@ -12,7 +13,6 @@ describe('App', () => {
   }
 
   beforeEach(async () => {
-    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -31,7 +31,7 @@ describe('App', () => {
   });
 
   it('con sesión ofrece mis equipos y cerrar sesión', () => {
-    localStorage.setItem('token', 'un-token');
+    TestBed.inject(AuthService).usuario.set({ id: 1, nombre: 'Maxi', email: 'maxi@test.com', rol: 'USUARIO' });
     const texto = crear().querySelector('nav')?.textContent ?? '';
     expect(texto).toContain('Mis equipos');
     expect(texto).toContain('Cerrar sesión');

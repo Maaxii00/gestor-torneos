@@ -8,7 +8,6 @@ describe('TorneoNuevo', () => {
   let fixture: ComponentFixture<TorneoNuevo>;
 
   beforeEach(async () => {
-    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [TorneoNuevo],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],

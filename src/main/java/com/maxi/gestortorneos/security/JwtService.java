@@ -30,7 +30,6 @@ public class JwtService {
 
         return Jwts.builder()
                 .subject(usuario.getId().toString())
-                .claim("email", usuario.getEmail())
                 .claim("rol", usuario.getRol().name())
                 .issuedAt(Date.from(ahora))
                 .expiration(Date.from(ahora.plusMillis(expiracionMs)))

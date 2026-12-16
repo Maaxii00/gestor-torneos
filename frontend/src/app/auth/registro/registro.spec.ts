@@ -8,7 +8,6 @@ describe('Registro', () => {
   let fixture: ComponentFixture<Registro>;
 
   beforeEach(async () => {
-    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Registro],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],

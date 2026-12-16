@@ -10,12 +10,6 @@ export interface Usuario {
   rol: string;
 }
 
-export interface LoginResponse {
-  token: string;
-  tipo: string;
-  usuario: Usuario;
-}
-
 export interface RegistroRequest {
   nombre: string;
   email: string;

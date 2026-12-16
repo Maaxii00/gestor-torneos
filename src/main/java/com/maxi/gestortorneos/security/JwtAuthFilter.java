@@ -19,9 +19,11 @@ import java.util.List;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final CookieDeSesion cookieDeSesion;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, CookieDeSesion cookieDeSesion) {
         this.jwtService = jwtService;
+        this.cookieDeSesion = cookieDeSesion;
     }
 
     @Override
@@ -29,10 +31,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     HttpServletResponse respuesta,
                                     FilterChain cadena) throws ServletException, IOException {
 
-        String cabecera = peticion.getHeader("Authorization");
-
-        if (cabecera != null && cabecera.startsWith("Bearer ")) {
-            String token = cabecera.substring(7);
+        cookieDeSesion.leer(peticion).ifPresent(token -> {
             try {
                 Claims claims = jwtService.extraerClaims(token);
 
@@ -50,7 +49,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             } catch (JwtException | IllegalArgumentException e) {
                 SecurityContextHolder.clearContext();
             }
-        }
+        });
 
         cadena.doFilter(peticion, respuesta);
     }

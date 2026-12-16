@@ -18,7 +18,6 @@ describe('TorneosLista', () => {
   ];
 
   beforeEach(async () => {
-    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [TorneosLista],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],

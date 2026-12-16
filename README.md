@@ -21,7 +21,7 @@ API REST para organizar torneos de videojuegos: registro de usuarios, creación 
 - ✅ **Resultados por series:** cada enfrentamiento es una serie al mejor de N partidas; solo el organizador del torneo puede registrar resultados.
 - ✅ **Clasificación con desempates:** cadena de criterios inspirada en el reglamento de la LEC —enfrentamiento directo, diferencia de partidas en el directo, diferencia global y *Strength of Victory*— con **resolución recursiva de empates múltiples**: cuando un criterio separa a un equipo del grupo, el desempate se reinicia entre los que quedan. Los empates que ningún criterio rompe se marcan como tales en la respuesta.
 - ✅ **Gestión de errores centralizada:** respuestas claras para recurso no encontrado, conflicto, operación no permitida o credenciales inválidas.
-- ✅ **42 pruebas automáticas** en el back (generador de liga, clasificación, desempates, series e inscripciones) y **26** en el front (componentes, interceptor, pipes y validadores).
+- ✅ **42 pruebas automáticas** en el back (generador de liga, clasificación, desempates, series e inscripciones) y **31** en el front (componentes, sesión, interceptor, pipes y validadores).
 ### Hoja de ruta
 - ⬜ Formato **suizo** (ya modelado, pendiente de implementar).
 - ⬜ Fases **eliminatorias** (playoffs) tras la liga.
@@ -73,20 +73,28 @@ No hace falta MySQL ni configurar nada: los tests usan una base de datos H2 en m
 Con la aplicación arrancada, la documentación interactiva está en
 [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html).
 
-Para probar los endpoints protegidos: haz login, copia el token de la
-respuesta, pulsa **Authorize** y pégalo.
+Para probar los endpoints protegidos haz login desde Swagger (`POST /api/auth/login`):
+el navegador guarda la cookie de sesión y la envía sola en las siguientes peticiones.
 ---
 
 
 ## Endpoints
 
-🔓 = público · 🔒 = requiere token (`Authorization: Bearer <token>`)
+🔓 = público · 🔒 = requiere sesión
+
+### Cómo funciona la sesión
+
+- El JWT viaja en una cookie **HttpOnly, Secure y SameSite=Lax**: JavaScript no puede leerla, así que un ataque XSS no puede robar la sesión.
+- Las peticiones que modifican datos (POST, PUT, PATCH, DELETE) llevan además un **token CSRF**: el back lo deja en la cookie `XSRF-TOKEN` y Angular lo reenvía en la cabecera `X-XSRF-TOKEN`. Otra web no puede leer esa cookie, así que no puede falsificar peticiones en tu nombre.
+- El front no guarda nada en `localStorage`. Para saber quién eres llama a `GET /api/auth/yo`.
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | POST | `/api/usuarios` | 🔓 | Registrar usuario |
-| POST | `/api/auth/login` | 🔓 | Iniciar sesión y obtener el token |
-| GET | `/api/usuarios` | 🔒 | Listar usuarios |
+| POST | `/api/auth/login` | 🔓 | Iniciar sesión (deja la cookie de sesión) |
+| POST | `/api/auth/logout` | 🔓 | Cerrar sesión (borra la cookie) |
+| GET | `/api/auth/yo` | 🔒 | Datos del usuario con sesión iniciada |
+| GET | `/api/equipos/mios` | 🔒 | Equipos de los que eres capitán |
 | POST | `/api/equipos` | 🔒 | Crear equipo |
 | GET | `/api/equipos` | 🔓 | Listar equipos |
 | GET | `/api/equipos/{id}` | 🔓 | Ver un equipo |
@@ -114,7 +122,7 @@ Content-Type: application/json
 { "email": "maxi@ejemplo.com", "password": "contraseña123", "nombre": "Maxi" }
 ```
 
-**2. Iniciar sesión** → la respuesta incluye el token JWT
+**2. Iniciar sesión** → la respuesta trae tus datos y una cookie `token` (HttpOnly)
 ```http
 POST /api/auth/login
 Content-Type: application/json
@@ -122,10 +130,11 @@ Content-Type: application/json
 { "email": "maxi@ejemplo.com", "password": "contraseña123" }
 ```
 
-**3. Crear un torneo** (con el token en la cabecera)
+**3. Crear un torneo** (el navegador envía la cookie solo; Angular añade la cabecera CSRF)
 ```http
 POST /api/torneos
-Authorization: Bearer <token>
+Cookie: token=<jwt>; XSRF-TOKEN=<csrf>
+X-XSRF-TOKEN: <csrf>
 Content-Type: application/json
 
 { "nombre": "Liga de Otoño", "formato": "LIGA_CLASICA" }

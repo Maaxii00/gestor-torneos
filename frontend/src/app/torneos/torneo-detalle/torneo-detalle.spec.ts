@@ -5,11 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TorneoDetalle } from './torneo-detalle';
 import { Torneo } from '../../models/torneo';
 import { environment } from '../../../environments/environment';
-
-/** Un JWT de mentira: el front solo lee el campo sub, no comprueba la firma. */
-function tokenDelUsuario(id: number): string {
-  return `cabecera.${btoa(JSON.stringify({ sub: String(id) }))}.firma`;
-}
+import { AuthService } from '../../services/auth.service';
 
 describe('TorneoDetalle', () => {
   let fixture: ComponentFixture<TorneoDetalle>;
@@ -22,10 +18,9 @@ describe('TorneoDetalle', () => {
   };
 
   async function abrirComo(usuarioId: number | null): Promise<HTMLElement> {
-    localStorage.clear();
-    if (usuarioId !== null) {
-      localStorage.setItem('token', tokenDelUsuario(usuarioId));
-    }
+    TestBed.inject(AuthService).usuario.set(
+      usuarioId === null ? null : { id: usuarioId, nombre: 'Alguien', email: 'a@test.com', rol: 'USUARIO' },
+    );
 
     fixture = TestBed.createComponent(TorneoDetalle);
     http = TestBed.inject(HttpTestingController);
