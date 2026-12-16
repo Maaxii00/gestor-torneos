@@ -16,11 +16,12 @@ import { FormatoTorneoPipe } from '../../pipes/formato-torneo.pipe';
 import { EstadoTorneoPipe } from '../../pipes/estado-torneo.pipe';
 import { Calendario } from '../calendario/calendario';
 import { Escudo } from '../../compartido/escudo/escudo';
+import { RouterLink } from '@angular/router';
 import { PorcentajeVictoriasPipe } from '../../pipes/porcentaje-victorias.pipe';
 
 @Component({
   selector: 'app-torneo-detalle',
-  imports: [FormatoTorneoPipe, EstadoTorneoPipe, PorcentajeVictoriasPipe, ReactiveFormsModule, Calendario, Escudo],
+  imports: [FormatoTorneoPipe, EstadoTorneoPipe, PorcentajeVictoriasPipe, ReactiveFormsModule, RouterLink, Calendario, Escudo],
   templateUrl: './torneo-detalle.html',
   styleUrl: './torneo-detalle.scss',
 })

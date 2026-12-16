@@ -83,7 +83,7 @@
                 <app-escudo [tag]="fila.equipo.tag" [logoUrl]="fila.equipo.logoUrl" [logoTono]="fila.equipo.logoTono" [tamano]="34"
                             [variante]="fila.posicion === 1 && !fila.empateSinResolver ? 'oro' : 'normal'" />
               <div class="nombre-y-forma">
-                  <span class="titular nombre">{{ fila.equipo.nombre }}</span>
+                  <a class="titular nombre" [routerLink]="['/equipos', fila.equipo.id]">{{ fila.equipo.nombre }}</a>
                   <span class="forma-movil" role="img" [attr.aria-label]="'Forma: ' + fila.forma.join(', ')">
                     @for (resultado of fila.forma; track $index) {
                       <span class="barrita" [attr.data-resultado]="resultado"></span>
@@ -126,7 +126,7 @@
     @for (inscripcion of inscripciones(); track inscripcion.id) {
       <li class="cortado">
         <app-escudo [tag]="inscripcion.equipo.tag" [logoUrl]="inscripcion.equipo.logoUrl" [logoTono]="inscripcion.equipo.logoTono" [tamano]="28" />
-        <span class="titular">{{ inscripcion.equipo.nombre }}</span>
+        <a class="titular" [routerLink]="['/equipos', inscripcion.equipo.id]">{{ inscripcion.equipo.nombre }}</a>
       </li>
     } @empty {
       <li class="aviso">Todavía no hay equipos inscritos.</li>

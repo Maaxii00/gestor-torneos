@@ -123,6 +123,15 @@ a {
   }
 }
 
+/* Enlaces que son nombres (equipos, torneos): parecen texto normal y se iluminan al pasar el ratón */
+a.titular {
+  color: inherit;
+
+  &:hover {
+    color: var(--acento);
+  }
+}
+
 /* Nombres de equipo, números grandes... */
 .titular {
   font-family: var(--fuente-titulos);

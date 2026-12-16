@@ -1,0 +1,109 @@
+@if (error()) {
+  <p class="mensaje-error">{{ error() }}</p>
+}
+
+@if (equipo(); as e) {
+  <header class="cabecera-equipo">
+    <app-escudo [tag]="e.tag" [logoUrl]="e.logoUrl" [logoTono]="e.logoTono" [tamano]="96" />
+    <div>
+      <h2>{{ e.nombre }}</h2>
+      <p class="detalle">
+        <span class="titular tag">{{ e.tag }}</span>
+        <span>Capitán: {{ e.capitan.nombre }}</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="encabezado-plantilla">
+    <h3>Plantilla</h3>
+    @if (esCapitan() && editando() === null) {
+      <button type="button" (click)="abrirNuevo()">+ Añadir jugador</button>
+    }
+  </div>
+
+  @if (editando() !== null) {
+    <form class="formulario-jugador cortado" [formGroup]="formulario" (ngSubmit)="guardar()">
+      <h4 class="titular">{{ editando() === 'nuevo' ? 'Nuevo jugador' : 'Editar jugador' }}</h4>
+
+      <div class="fila">
+        <label>
+          Nick
+          <input type="text" formControlName="nick" maxlength="30" />
+        </label>
+        <label>
+          Posición
+          <select formControlName="posicion">
+            @for (p of posiciones; track p) {
+              <option [value]="p">{{ p | posicion }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="fila">
+        <label>
+          Riot ID (nombre)
+          <input type="text" formControlName="riotNombre" maxlength="16" placeholder="Jack Reacher" />
+        </label>
+        <label class="corto">
+          Tag
+          <input type="text" formControlName="riotTag" maxlength="5" placeholder="EUW" />
+        </label>
+        <label class="corto">
+          Servidor
+          <select formControlName="region">
+            @for (r of regiones; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <small class="ayuda">Opcional. Sirve para el enlace a OP.GG. Es el nombre que sale en el cliente de LoL, sin el "#".</small>
+
+      <!-- Consentimiento: casilla aparte, desmarcada por defecto y con texto claro -->
+      <label class="consentimiento">
+        <input type="checkbox" formControlName="aceptaEstadisticas" />
+        <span>
+          El jugador acepta que se publiquen las estadísticas de sus partidas en las ligas de esta web.
+          Se puede retirar en cualquier momento desmarcando esta casilla.
+        </span>
+      </label>
+
+      @if (errorFormulario()) {
+        <p class="mensaje-error">{{ errorFormulario() }}</p>
+      }
+
+      <div class="acciones">
+        <button type="submit" [disabled]="enviando()">Guardar</button>
+        <button type="button" class="secundario" (click)="cerrarFormulario()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <ul class="plantilla">
+    @for (jugador of jugadores(); track jugador.id) {
+      <li class="cortado" [class.suplente]="jugador.posicion === 'SUPLENTE'">
+        <span class="posicion titular">{{ jugador.posicion | posicion }}</span>
+        <div class="identidad">
+          <span class="nick titular">{{ jugador.nick }}</span>
+          @if (jugador.riotNombre) {
+            <span class="riot-id">{{ jugador.riotNombre }}#{{ jugador.riotTag }}</span>
+          }
+        </div>
+
+        <div class="acciones-jugador">
+          @if (urlOpgg(jugador); as enlace) {
+            <!-- noopener: la pestaña nueva no puede controlar esta. noreferrer: OP.GG no ve de dónde vienes -->
+            <a class="boton secundario" [href]="enlace" target="_blank" rel="noopener noreferrer">OP.GG</a>
+          }
+          @if (esCapitan()) {
+            <button type="button" class="secundario" (click)="abrirEdicion(jugador)">Editar</button>
+            <button type="button" class="secundario" (click)="quitar(jugador)">Quitar</button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="vacio">Este equipo todavía no tiene jugadores.</li>
+    }
+  </ul>
+}

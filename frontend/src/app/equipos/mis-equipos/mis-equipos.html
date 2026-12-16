@@ -4,7 +4,7 @@
   @for (equipo of equipos(); track equipo.id) {
     <li class="ficha cortado">
       <div class="identidad">
-        <span class="titular nombre">{{ equipo.nombre }}</span>
+        <a class="titular nombre" [routerLink]="['/equipos', equipo.id]">{{ equipo.nombre }}</a>
         <app-escudo [tag]="equipo.tag" [logoUrl]="equipo.logoUrl" [logoTono]="equipo.logoTono" [tamano]="56" />
       </div>
 

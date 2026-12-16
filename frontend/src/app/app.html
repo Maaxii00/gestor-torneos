@@ -19,7 +19,7 @@
     </button>
     <a routerLink="/torneos" routerLinkActive="activo">Torneos</a>
     @if (auth.logueado()) {
-      <a routerLink="/equipos" routerLinkActive="activo">Mis equipos</a>
+      <a routerLink="/equipos" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Mis equipos</a>
       <button class="secundario" (click)="salir()">Cerrar sesión</button>
     } @else {
       <a routerLink="/login" routerLinkActive="activo">Entrar</a>

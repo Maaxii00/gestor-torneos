@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EquipoService } from '../../services/equipo.service';
@@ -8,7 +9,7 @@ import { problemaConLogo } from './validar-logo';
 
 @Component({
   selector: 'app-mis-equipos',
-  imports: [ReactiveFormsModule, Escudo],
+  imports: [ReactiveFormsModule, RouterLink, Escudo],
   templateUrl: './mis-equipos.html',
   styleUrl: './mis-equipos.scss',
 })

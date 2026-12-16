@@ -10,6 +10,10 @@ export class EquipoService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/equipos`;
 
+  obtener(id: number): Observable<Equipo> {
+    return this.http.get<Equipo>(`${this.url}/${id}`);
+  }
+
   mios(): Observable<Equipo[]> {
     return this.http.get<Equipo[]>(`${this.url}/mios`);
   }

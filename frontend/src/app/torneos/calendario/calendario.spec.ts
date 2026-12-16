@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Calendario } from './calendario';
 import { Ronda } from '../../models/calendario';
 
@@ -20,7 +21,7 @@ describe('Calendario', () => {
   }];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [Calendario] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Calendario], providers: [provideRouter([])] }).compileComponents();
     fixture = TestBed.createComponent(Calendario);
     fixture.componentRef.setInput('rondas', rondas);
   });
