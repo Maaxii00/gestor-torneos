@@ -2,13 +2,14 @@ package com.maxi.gestortorneos.dto;
 
 import com.maxi.gestortorneos.model.Equipo;
 
-public record EquipoResponse(Long id, String nombre, String tag, UsuarioResumen capitan) {
+public record EquipoResponse(Long id, String nombre, String tag, String logoUrl, UsuarioResumen capitan) {
 
     public static EquipoResponse desde(Equipo equipo) {
         return new EquipoResponse(
                 equipo.getId(),
                 equipo.getNombre(),
                 equipo.getTag(),
+                EquipoResumen.urlDelLogo(equipo),
                 UsuarioResumen.desde(equipo.getCapitan())
         );
     }

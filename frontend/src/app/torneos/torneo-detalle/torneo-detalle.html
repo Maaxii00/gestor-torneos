@@ -80,7 +80,7 @@
             </td>
             <td class="equipo">
               <div class="contenido-equipo">
-                <app-escudo [tag]="fila.equipo.tag" [tamano]="34"
+                <app-escudo [tag]="fila.equipo.tag" [logoUrl]="fila.equipo.logoUrl" [tamano]="34"
                             [variante]="fila.posicion === 1 && !fila.empateSinResolver ? 'oro' : 'normal'" />
               <div class="nombre-y-forma">
                   <span class="titular nombre">{{ fila.equipo.nombre }}</span>
@@ -125,7 +125,7 @@
   <ul class="inscritos">
     @for (inscripcion of inscripciones(); track inscripcion.id) {
       <li class="cortado">
-        <app-escudo [tag]="inscripcion.equipo.tag" [tamano]="28" />
+        <app-escudo [tag]="inscripcion.equipo.tag" [logoUrl]="inscripcion.equipo.logoUrl" [tamano]="28" />
         <span class="titular">{{ inscripcion.equipo.nombre }}</span>
       </li>
     } @empty {

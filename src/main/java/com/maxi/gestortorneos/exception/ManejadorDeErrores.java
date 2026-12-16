@@ -7,6 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -66,5 +67,19 @@ public class ManejadorDeErrores {
         String mensaje = "El valor '" + ex.getValue() + "' no es válido para el parámetro '" + ex.getName() + "'";
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.de(HttpStatus.BAD_REQUEST, mensaje));
+    }
+
+    @ExceptionHandler(LogoInvalidoException.class)
+    public ResponseEntity<ErrorResponse> logoInvalido(LogoInvalidoException ex) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.de(HttpStatus.BAD_REQUEST, ex.getMessage()));
+    }
+
+    /** Spring corta la subida antes de llegar al controlador si supera spring.servlet.multipart.max-file-size. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> archivoDemasiadoGrande(MaxUploadSizeExceededException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONTENT_TOO_LARGE)
+                .body(ErrorResponse.de(HttpStatus.CONTENT_TOO_LARGE, "El logo no puede pesar más de 1 MB"));
     }
 }

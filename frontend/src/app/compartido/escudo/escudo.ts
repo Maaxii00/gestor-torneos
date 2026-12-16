@@ -1,25 +1,31 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 
 /**
- * Escudo por defecto de un equipo: un hexágono con el tag dentro.
- * Se dibuja en el navegador (SVG), así que no hay que guardar ninguna imagen
- * y siempre sigue la paleta de la web. Cuando un equipo suba su logo,
- * este componente mostrará el logo en su lugar.
+ * Escudo de un equipo.
+ * - Si el equipo ha subido logo, muestra el logo.
+ * - Si no (o si el logo no carga), dibuja un hexágono con el tag (SVG),
+ *   que no necesita ninguna imagen y siempre sigue la paleta de la web.
  */
 @Component({
   selector: 'app-escudo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg viewBox="0 0 48 54" [attr.width]="tamano()" [attr.height]="tamano() * 54 / 48"
-         role="img" [attr.aria-label]="'Escudo de ' + tag()">
-      <polygon points="24,2 45,14 45,40 24,52 3,40 3,14" [class]="variante()" />
-      <text x="24" y="34" text-anchor="middle" [attr.font-size]="tamanoTexto()" [class]="variante()">
-        {{ tag() }}
-      </text>
-    </svg>
+    @if (mostrarLogo()) {
+      <img [src]="logoUrl()" [alt]="'Logo de ' + tag()" [width]="tamano()" [height]="tamano()"
+           loading="lazy" (error)="logoRoto.set(true)" />
+    } @else {
+      <svg viewBox="0 0 48 54" [attr.width]="tamano()" [attr.height]="tamano() * 54 / 48"
+           role="img" [attr.aria-label]="'Escudo de ' + tag()">
+        <polygon points="24,2 45,14 45,40 24,52 3,40 3,14" [class]="variante()" />
+        <text x="24" y="34" text-anchor="middle" [attr.font-size]="tamanoTexto()" [class]="variante()">
+          {{ tag() }}
+        </text>
+      </svg>
+    }
   `,
   styles: `
     :host { display: inline-flex; flex-shrink: 0; }
+    img { object-fit: contain; }
     polygon { stroke-width: 3; }
     text { font-family: var(--fuente-titulos); }
 
@@ -32,9 +38,22 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 })
 export class Escudo {
   readonly tag = input.required<string>();
+  readonly logoUrl = input<string | null>(null);
   readonly tamano = input(40);
   readonly variante = input<'normal' | 'oro'>('normal');
 
+  /** Se pone a true si la imagen falla al cargar: entonces enseñamos el hexágono. */
+  protected readonly logoRoto = signal(false);
+  protected readonly mostrarLogo = computed(() => !!this.logoUrl() && !this.logoRoto());
+
   /** Los tags largos (4-5 letras) necesitan letra más pequeña para caber. */
   protected readonly tamanoTexto = computed(() => (this.tag().length <= 3 ? 19 : 15));
+
+  constructor() {
+    // Si cambia la URL (logo nuevo), le damos otra oportunidad aunque el anterior fallara.
+    effect(() => {
+      this.logoUrl();
+      this.logoRoto.set(false);
+    });
+  }
 }

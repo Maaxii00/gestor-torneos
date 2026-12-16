@@ -16,12 +16,33 @@
 
 .ficha {
   display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem 1.2rem;
+  background: var(--superficie);
+}
+
+.identidad {
+  display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  min-height: 96px;
-  padding: 1rem 1.2rem;
-  background: var(--superficie);
+  min-height: 64px;
+}
+
+.acciones-logo {
+  display: flex;
+  gap: 0.5rem;
+
+  button {
+    padding: 0.3rem 0.9rem 0.2rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+
+.mensaje-error {
+  font-size: 0.9rem;
 }
 
 .nombre {

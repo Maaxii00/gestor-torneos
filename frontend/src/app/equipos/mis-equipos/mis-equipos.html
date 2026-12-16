@@ -3,8 +3,31 @@
 <ul class="equipos">
   @for (equipo of equipos(); track equipo.id) {
     <li class="ficha cortado">
-      <span class="titular nombre">{{ equipo.nombre }}</span>
-      <app-escudo [tag]="equipo.tag" [tamano]="56" />
+      <div class="identidad">
+        <span class="titular nombre">{{ equipo.nombre }}</span>
+        <app-escudo [tag]="equipo.tag" [logoUrl]="equipo.logoUrl" [tamano]="56" />
+      </div>
+
+      <div class="acciones-logo">
+        <!-- El input de archivo nativo es feo e imposible de estilar: lo ocultamos
+             y un botón nuestro lo "pulsa" por código -->
+        <input #selector type="file" accept="image/png,image/jpeg" hidden
+               (change)="elegirLogo(equipo, $event)" />
+        <button class="secundario" type="button"
+                [disabled]="subiendoLogo() === equipo.id" (click)="selector.click()">
+          {{ subiendoLogo() === equipo.id ? 'Subiendo…' : equipo.logoUrl ? 'Cambiar logo' : 'Subir logo' }}
+        </button>
+        @if (equipo.logoUrl) {
+          <button class="secundario" type="button"
+                  [disabled]="subiendoLogo() === equipo.id" (click)="quitarLogo(equipo)">
+            Quitar
+          </button>
+        }
+      </div>
+
+      @if (errorLogo()?.equipoId === equipo.id) {
+        <p class="mensaje-error">{{ errorLogo()?.mensaje }}</p>
+      }
     </li>
   } @empty {
     <li class="aviso">Todavía no eres capitán de ningún equipo.</li>

@@ -5,8 +5,8 @@ import { Ronda } from '../../models/calendario';
 describe('Calendario', () => {
   let fixture: ComponentFixture<Calendario>;
 
-  const kc = { id: 2, nombre: 'Karmine Corp', tag: 'KC' };
-  const g2 = { id: 37, nombre: 'G2 Esports', tag: 'G2' };
+  const kc = { id: 2, nombre: 'Karmine Corp', tag: 'KC', logoUrl: null };
+  const g2 = { id: 37, nombre: 'G2 Esports', tag: 'G2', logoUrl: null };
 
   const rondas: Ronda[] = [{
     id: 1, numero: 1, nombre: 'Jornada 1', victoriasParaGanarSerie: 2,

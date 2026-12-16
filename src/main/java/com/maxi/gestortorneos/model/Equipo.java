@@ -1,8 +1,6 @@
 package com.maxi.gestortorneos.model;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "equipos")
@@ -22,6 +20,10 @@ public class Equipo {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "capitan_id", nullable = false)
     private Usuario capitan;
+
+    /** Nombre del archivo del logo en el almacén (UUID.png), o null si usa el escudo por defecto. */
+    @Column(length = 64)
+    private String logo;
 
     protected Equipo(){}
 
@@ -45,6 +47,22 @@ public class Equipo {
 
     public Usuario getCapitan() {
         return capitan;
+    }
+
+    public String getLogo() {
+        return logo;
+    }
+
+    public boolean esCapitan(Long usuarioId) {
+        return capitan.getId().equals(usuarioId);
+    }
+
+    public void ponerLogo(String logo) {
+        this.logo = logo;
+    }
+
+    public void quitarLogo() {
+        this.logo = null;
     }
 
     public void setNombre(String nombre) {

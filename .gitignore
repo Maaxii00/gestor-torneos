@@ -40,3 +40,6 @@ out/
 *.log
 
 
+
+### Datos subidos por los usuarios (logos) ###
+/datos/
